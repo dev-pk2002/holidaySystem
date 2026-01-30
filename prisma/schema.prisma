@@ -6,6 +6,18 @@ datasource db {
   provider = "postgresql"
 }
 
+enum HolidayType {
+  NATIONAL
+  STATE
+  BANK
+}
+
+enum UserPlan {
+  FREE
+  STARTER
+  PRO
+}
+
 model State {
   id       Int       @id @default(autoincrement())
   code     String    @unique @db.VarChar(5)
@@ -19,7 +31,7 @@ model Holiday {
   id       Int    @id @default(autoincrement())
   date     DateTime @db.Date
   name     String @db.VarChar(255)
-  type     String @db.VarChar(20) // National, State, Bank
+  type     HolidayType
   year     Int
   stateId  Int    @map("state_id")
   state    State  @relation(fields: [stateId], references: [id])
@@ -31,7 +43,7 @@ model User {
   id        Int        @id @default(autoincrement())
   email     String     @unique @db.VarChar(255)
   apiKey    String     @unique @map("api_key") @db.VarChar(64)
-  plan      String     @default("free") @db.VarChar(20)
+  plan      UserPlan   @default(FREE)
   createdAt DateTime   @default(now()) @map("created_at")
   usage     ApiUsage[]
 

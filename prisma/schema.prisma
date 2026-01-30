@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model State {
+  id       Int       @id @default(autoincrement())
+  code     String    @unique @db.VarChar(5)
+  name     String    @db.VarChar(100)
+  holidays Holiday[]
+
+  @@map("states")
+}
+
+model Holiday {
+  id       Int    @id @default(autoincrement())
+  date     DateTime @db.Date
+  name     String @db.VarChar(255)
+  type     String @db.VarChar(20) // National, State, Bank
+  year     Int
+  stateId  Int    @map("state_id")
+  state    State  @relation(fields: [stateId], references: [id])
+
+  @@map("holidays")
+}
+
+model User {
+  id        Int        @id @default(autoincrement())
+  email     String     @unique @db.VarChar(255)
+  apiKey    String     @unique @map("api_key") @db.VarChar(64)
+  plan      String     @default("free") @db.VarChar(20)
+  createdAt DateTime   @default(now()) @map("created_at")
+  usage     ApiUsage[]
+
+  @@map("users")
+}
+
+model ApiUsage {
+  id           Int      @id @default(autoincrement())
+  userId       Int      @map("user_id")
+  date         DateTime @db.Date
+  requestCount Int      @default(0) @map("request_count")
+  user         User     @relation(fields: [userId], references: [id])
+
+  @@unique([userId, date])
+  @@map("api_usage")
+}
